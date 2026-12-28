@@ -45,7 +45,7 @@ Coordinates are **native X11 pixels**, not pixels of a downscaled screenshot. Ev
 
 Linux **X11** only. Not Wayland, macOS, or Windows.
 
-- DeepSeek Harness (tested against 0.1.0-rc.8)
+- DeepSeek Harness (tested against 0.1.0-rc.8 and 0.4.0-rc.1)
 - A graphical session with `DISPLAY` set
 - `python3`
 - `libX11` and `libXtst` (`libx11-6` / `libxtst6` on Debian/Ubuntu)
