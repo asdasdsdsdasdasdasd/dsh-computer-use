@@ -75,10 +75,20 @@ function shellQuote(value) {
   return "'" + s.split("'").join("'\"'\"'") + "'"
 }
 
+async function runShellSpec(shell, spec) {
+  // DSH 0.4 replaced ctx.shell.run(spec) with execute(spec) + result().
+  // Keep the old path for hosts that still expose run().
+  if (typeof shell.execute === 'function') {
+    const execution = await shell.execute(spec)
+    return execution.result()
+  }
+  return shell.run(spec)
+}
+
 async function runShell(shell, policy, command, timeoutMs, signal) {
   const request = { command, timeoutMs, sandboxPolicy: policy }
   if (signal !== undefined) request.signal = signal
-  return shell.run(shell.resolve(request))
+  return runShellSpec(shell, shell.resolve(request))
 }
 
 async function runHelper(shell, policy, helper, args, signal, stdin) {
@@ -89,7 +99,7 @@ async function runHelper(shell, policy, helper, args, signal, stdin) {
   }
   if (signal !== undefined) request.signal = signal
   if (stdin !== undefined) request.stdin = stdin
-  const res = await shell.run(shell.resolve(request))
+  const res = await runShellSpec(shell, shell.resolve(request))
   if (res.timedOut) throw new Error('computer-use helper timed out after ' + res.timeoutMs + 'ms')
   let out
   try {
